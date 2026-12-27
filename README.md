@@ -107,15 +107,15 @@ It makes no copies and asks for no output folder. Only the names of the files yo
 
 #### If macOS says the app was not opened
 
-The app is not notarized by Apple, so macOS blocks it the first time. Make sure you downloaded it from this repository's Releases, then follow these steps. The images show macOS 27.3 in Japanese.
+The app is not notarized by Apple, so macOS blocks it the first time. Make sure you downloaded it from this repository's Releases, then follow these steps. The images show macOS 27.3.
 
-1. In the warning, click "Done" (「完了」 in the image). Do not click "Move to Trash" (「ゴミ箱に入れる」), which deletes the app.
+1. In the warning, click "Done" (「完了」 in the image, which shows the warning in Japanese). Do not click "Move to Trash" (「ゴミ箱に入れる」), which deletes the app.
 
    <img src="docs/install-2-warning.png" width="296" alt="Step 1: click Done in the warning">
 
-2. Go to System Settings > Privacy & Security, scroll to the bottom and click "Open Anyway" (「このまま開く」 in the image) next to the message about MacRenamer.app. If it is not there, open MacRenamer again and repeat step 1.
+2. Go to System Settings > Privacy & Security, scroll to the bottom and click "Open Anyway" next to the message about MacRenamer.app. If it is not there, open MacRenamer again and repeat step 1.
 
-   <img src="docs/install-3-open-anyway.png" width="482" alt="Step 2: click Open Anyway in Privacy & Security">
+   <img src="docs/en-install-3-open-anyway.png" width="504" alt="Step 2: click Open Anyway in Privacy & Security">
 
 3. If macOS asks again, choose to open the app and follow the instructions for your password or Touch ID.
 
