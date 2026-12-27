@@ -4,6 +4,8 @@
 
 # MacRenamer
 
+日本語 | [English](#english)
+
 ファイルやフォルダーの名前を、その場でまとめて変更する Mac 用アプリです。
 コピーや別フォルダーへの保存はせず、指定したファイルの名前だけを変えます。
 
@@ -81,3 +83,84 @@ scripts/build.sh
 ## ライセンス
 
 [MIT License](LICENSE)
+
+---
+
+## English
+
+MacRenamer is a Mac app that renames files and folders in bulk, right where they are.
+It makes no copies and asks for no output folder. Only the names of the files you choose are changed.
+
+- **Requirements:** Apple Silicon Mac, macOS 13 or later (tested on macOS 27)
+- **App language:** Japanese only
+
+![MacRenamer window with naming and numbering options on the left, and the current and new names of eight photos sorted by capture date on the right](docs/screenshot.png)
+
+### Installation
+
+1. Open this repository's [Releases](https://github.com/Yoshi-cad/MacRenamer/releases/latest), then download and open the DMG listed under Assets.
+2. Drag `MacRenamer.app` to the Applications folder.
+
+   <img src="docs/install-1-dmg.png" width="380" alt="Drag MacRenamer.app to the Applications folder">
+
+3. Open MacRenamer from the Applications folder. A warning appears the first time; follow the steps below.
+
+#### If macOS says the app was not opened
+
+The app is not notarized by Apple, so macOS blocks it the first time. Make sure you downloaded it from this repository's Releases, then follow these steps. The images show macOS 27.3 in Japanese.
+
+1. In the warning, click 「完了」 (Done). Do not click 「ゴミ箱に入れる」 (Move to Trash), which deletes the app.
+
+   <img src="docs/install-2-warning.png" width="296" alt="Step 1: click Done in the warning">
+
+2. Go to System Settings > Privacy & Security, scroll to the bottom and click 「このまま開く」 (Open Anyway) next to the message about MacRenamer.app. If it is not there, open MacRenamer again and repeat step 1.
+
+   <img src="docs/install-3-open-anyway.png" width="482" alt="Step 2: click Open Anyway in Privacy & Security">
+
+3. If macOS asks again, choose to open the app and follow the instructions for your password or Touch ID.
+
+You may need to repeat this after installing an update.
+
+macOS may also ask for access when you first add files from the Desktop, Documents, Downloads or an external drive. Allow it so that the files can be renamed.
+
+### How to use
+
+1. Drop files or folders onto the window, or click 「追加…」 (Add).
+2. Choose the order with 「並び順」 (Sort by): name, capture date, modified date, created date, size or extension. You can also drag rows into any order.
+3. Set the changes on the left. The new names appear in the list right away.
+4. Click 「○ 個の名前を変更」 (Rename ○ items).
+
+When you add a folder, choose what to rename:
+
+| Option in the app | What is renamed |
+|---|---|
+| 「中のファイル」 | Files in the folder |
+| 「サブフォルダーの中も」 | Files in the folder and its subfolders |
+| 「フォルダー自体の名前」 | The folder itself |
+
+### What you can change
+
+- Keep the original name (with optional find and replace), or give a new name
+- Add text to the beginning or end
+- Add numbers, with a choice of position, starting number, digits and separator, and optional restart for each folder
+
+File extensions are not changed.
+
+The capture date is the one recorded in the photo (Exif). Files without one, videos, and cloud photos that are not downloaded are listed last, in name order.
+
+### Protection against mistakes
+
+- If names clash or contain characters that cannot be used, the reason is shown in red and renaming is disabled.
+- Existing files are never overwritten. If renaming fails partway, files already renamed get their original names back.
+- 「元に戻す」 (Undo) restores the previous names until you quit the app.
+
+### Building
+
+```bash
+scripts/build.sh   # creates the app and DMG in dist/
+swift test         # runs the tests
+```
+
+### License
+
+Released under the [MIT License](LICENSE).
