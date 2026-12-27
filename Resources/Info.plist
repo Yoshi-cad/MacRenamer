@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>jp.local.macrenamer</string>
+<key>CFBundleName</key><string>MacRenamer</string>
+<key>CFBundleDisplayName</key><string>MacRenamer</string>
+<key>CFBundleExecutable</key><string>MacRenamer</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleDevelopmentRegion</key><string>ja</string>
+<key>CFBundleLocalizations</key><array><string>ja</string></array>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>LSArchitecturePriority</key><array><string>arm64</string></array>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSDesktopFolderUsageDescription</key><string>デスクトップのファイルの名前を変更するために使用します。</string>
+<key>NSDocumentsFolderUsageDescription</key><string>書類フォルダーのファイルの名前を変更するために使用します。</string>
+<key>NSDownloadsFolderUsageDescription</key><string>ダウンロードフォルダーのファイルの名前を変更するために使用します。</string>
+<key>NSFileProviderDomainUsageDescription</key><string>OneDrive や Google Drive などのファイルの名前を変更するために使用します。</string>
+<key>NSRemovableVolumesUsageDescription</key><string>外付けドライブのファイルの名前を変更するために使用します。</string>
+<key>NSNetworkVolumesUsageDescription</key><string>ネットワークドライブのファイルの名前を変更するために使用します。</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>ファイルとフォルダー</string>
+<key>CFBundleTypeRole</key><string>Editor</string>
+<key>LSHandlerRank</key><string>None</string>
+<key>LSItemContentTypes</key><array><string>public.data</string><string>public.folder</string><string>com.apple.package</string></array>
+</dict></array>
+</dict></plist>
