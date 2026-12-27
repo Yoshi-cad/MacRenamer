@@ -22,10 +22,10 @@ struct MacRenamerApp: App {
         .defaultSize(width: 1040, height: 660)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("ファイル・フォルダーを追加…") { model.choose() }.keyboardShortcut("o").disabled(model.busy != nil)
-                Button("リストを空にする") { model.clear() }.disabled(!model.hasSources || model.busy != nil)
+                Button(L("ファイル・フォルダーを追加…", "Add Files or Folders…")) { model.choose() }.keyboardShortcut("o").disabled(model.busy != nil)
+                Button(L("リストを空にする", "Clear List")) { model.clear() }.disabled(!model.hasSources || model.busy != nil)
                 Divider()
-                Button("直前の名前変更を元に戻す") { model.undo() }.keyboardShortcut("z", modifiers: [.command, .option])
+                Button(L("直前の名前変更を元に戻す", "Undo Last Rename")) { model.undo() }.keyboardShortcut("z", modifiers: [.command, .option])
                     .disabled(model.history.isEmpty || model.busy != nil)
             }
         }
@@ -35,13 +35,13 @@ struct MacRenamerApp: App {
 extension SortKey {
     var label: String {
         switch self {
-        case .name: return "名前"
-        case .captured: return "撮影日時"
-        case .modified: return "更新日時"
-        case .created: return "作成日時"
-        case .size: return "サイズ"
-        case .kind: return "拡張子"
-        case .manual: return "手動(ドラッグ)"
+        case .name: return L("名前", "Name")
+        case .captured: return L("撮影日時", "Date Taken")
+        case .modified: return L("更新日時", "Date Modified")
+        case .created: return L("作成日時", "Date Created")
+        case .size: return L("サイズ", "Size")
+        case .kind: return L("拡張子", "Extension")
+        case .manual: return L("手動(ドラッグ)", "Manual (drag)")
         }
     }
 }
@@ -75,29 +75,29 @@ struct ContentView: View {
             let files = urls.filter(\.isFileURL)
             model.add(files); return !files.isEmpty
         } isTargeted: { dropping = $0 }
-        .alert("名前を変更できませんでした", isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
+        .alert(L("名前を変更できませんでした", "The items could not be renamed"), isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
             Button("OK") {}
         } message: { Text(model.alert ?? "") }
     }
 
     private var listHeader: some View {
         HStack(spacing: 10) {
-            Picker("並び順", selection: $model.sortKey) {
+            Picker(L("並び順", "Sort by"), selection: $model.sortKey) {
                 ForEach(SortKey.allCases, id: \.self) { Text($0.label).tag($0) }
             }.fixedSize()
             Picker("", selection: $model.ascending) {
-                Text("昇順").tag(true); Text("降順").tag(false)
+                Text(L("昇順", "Ascending")).tag(true); Text(L("降順", "Descending")).tag(false)
             }.pickerStyle(.segmented).labelsHidden().fixedSize().disabled(model.sortKey == .manual)
             if model.hasFolderSource {
-                Picker("フォルダー", selection: $model.folderMode) {
-                    Text("中のファイル").tag(FolderMode.files)
-                    Text("サブフォルダーの中も").tag(FolderMode.recursive)
-                    Text("フォルダー自体の名前").tag(FolderMode.itself)
+                Picker(L("フォルダー", "Rename"), selection: $model.folderMode) {
+                    Text(L("中のファイル", "Files inside")).tag(FolderMode.files)
+                    Text(L("サブフォルダーの中も", "Including subfolders")).tag(FolderMode.recursive)
+                    Text(L("フォルダー自体の名前", "Folder names")).tag(FolderMode.itself)
                 }.fixedSize()
             }
             Spacer()
-            Button("追加…") { model.choose() }
-            Button("空にする") { model.clear() }.help("リストを空にします。ファイルは消えません")
+            Button(L("追加…", "Add…")) { model.choose() }
+            Button(L("空にする", "Clear")) { model.clear() }.help(L("リストを空にします。ファイルは消えません", "Clears the list. Files are not deleted"))
         }
         .padding(10).disabled(model.busy != nil)
     }
@@ -105,15 +105,15 @@ struct ContentView: View {
     private var footer: some View {
         HStack(spacing: 12) {
             if !model.history.isEmpty, model.lastCount == nil {
-                Button("直前の名前変更を元に戻す") { model.undo() }.disabled(model.busy != nil)
+                Button(L("直前の名前変更を元に戻す", "Undo Last Rename")) { model.undo() }.disabled(model.busy != nil)
             }
             Spacer()
             if model.withoutCapture > 0, model.busy == nil {
-                Label("撮影日時がない \(model.withoutCapture) 個は最後に並べています", systemImage: "info.circle").foregroundStyle(.orange)
+                Label(L("撮影日時がない \(model.withoutCapture) 個は最後に並べています", "\(model.withoutCapture) without a capture date listed last"), systemImage: "info.circle").foregroundStyle(.orange)
             }
             status
             Button { model.rename() } label: {
-                Text(model.readyCount > 0 ? "\(model.readyCount) 個の名前を変更" : "名前を変更").frame(minWidth: 130)
+                Text(model.readyCount > 0 ? L("\(model.readyCount) 個の名前を変更", "Rename \(counted(model.readyCount, "Item"))") : L("名前を変更", "Rename")).frame(minWidth: 130)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
             .keyboardShortcut(.return, modifiers: .command)
@@ -125,11 +125,11 @@ struct ContentView: View {
     @ViewBuilder private var status: some View {
         let p = model.problems
         if let first = p.first {
-            Label("\(p.count) 個に問題があります: \(first)", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+            Label(L("\(p.count) 個に問題があります: \(first)", "\(counted(p.count, "problem")): \(first)"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
         } else if model.hasSources, model.busy == nil {
-            if model.rows.isEmpty { Text("対象のファイルがありません").foregroundStyle(.secondary) }
-            else if model.readyCount == 0 { Text("\(model.rows.count) 個 ・ 左で変更内容を決めてください").foregroundStyle(.secondary) }
-            else if model.readyCount < model.rows.count { Text("\(model.rows.count) 個のうち \(model.rows.count - model.readyCount) 個は変更なし").foregroundStyle(.secondary) }
+            if model.rows.isEmpty { Text(L("対象のファイルがありません", "There are no files to rename")).foregroundStyle(.secondary) }
+            else if model.readyCount == 0 { Text(L("\(model.rows.count) 個 ・ 左で変更内容を決めてください", "\(counted(model.rows.count, "item")) ・ Choose the changes on the left")).foregroundStyle(.secondary) }
+            else if model.readyCount < model.rows.count { Text(L("\(model.rows.count) 個のうち \(model.rows.count - model.readyCount) 個は変更なし", "\(model.rows.count - model.readyCount) of \(counted(model.rows.count, "item")) unchanged")).foregroundStyle(.secondary) }
         }
     }
 }
@@ -139,8 +139,8 @@ struct EmptyListView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "square.and.arrow.down.on.square").font(.system(size: 46)).foregroundStyle(.secondary)
-            Text("ここにファイルやフォルダーをドロップ").font(.title2)
-            Button("ファイル・フォルダーを選ぶ…") { model.choose() }.controlSize(.large)
+            Text(L("ここにファイルやフォルダーをドロップ", "Drop files or folders here")).font(.title2)
+            Button(L("ファイル・フォルダーを選ぶ…", "Choose Files or Folders…")) { model.choose() }.controlSize(.large)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
     }
@@ -152,13 +152,13 @@ struct DoneView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "checkmark.circle.fill").font(.system(size: 46)).foregroundStyle(.green)
-            Text("\(count) 個の名前を変更しました").font(.title2)
+            Text(L("\(count) 個の名前を変更しました", "\(counted(count, "item")) renamed")).font(.title2)
             HStack {
-                Button("元に戻す") { model.undo() }
-                Button("Finder で表示") { model.revealLast() }
-                Button("同じファイルを続けて変更") { model.continueWithSame() }
+                Button(L("元に戻す", "Undo")) { model.undo() }
+                Button(L("Finder で表示", "Show in Finder")) { model.revealLast() }
+                Button(L("同じファイルを続けて変更", "Rename the Same Files Again")) { model.continueWithSame() }
             }.controlSize(.large)
-            Text("次のファイルやフォルダーは、ここにドロップできます").foregroundStyle(.secondary)
+            Text(L("次のファイルやフォルダーは、ここにドロップできます", "Drop more files or folders here")).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
     }
@@ -170,47 +170,47 @@ struct RulePanel: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                section("名前") {
+                section(L("名前", "Name")) {
                     Picker("", selection: $model.rule.base) {
-                        Text("元の名前を残す").tag(RenameRule.Base.keep)
-                        Text("新しい名前").tag(RenameRule.Base.replace)
+                        Text(L("元の名前を残す", "Keep original name")).tag(RenameRule.Base.keep)
+                        Text(L("新しい名前", "New name")).tag(RenameRule.Base.replace)
                     }.pickerStyle(.segmented).labelsHidden()
                     .onChange(of: model.rule.base) { b in
                         // 全部同じ名前にはできないので、連番も付ける
                         if b == .replace, model.rows.count > 1 { model.rule.numbering = true }
                     }
                     if model.rule.base == .replace {
-                        row("新しい名前") { TextField("例: 現場写真", text: $model.rule.newBase) }
+                        row(L("新しい名前", "New name")) { TextField(L("例: 現場写真", "e.g. Site photo"), text: $model.rule.newBase) }
                     } else {
-                        row("この文字を") { TextField("置き換えない", text: $model.rule.find) }
-                        row("これに置換") { TextField("空なら削除", text: $model.rule.replacement).disabled(model.rule.find.isEmpty) }
+                        row(L("この文字を", "Find")) { TextField(L("置き換えない", "Keep as is"), text: $model.rule.find) }
+                        row(L("これに置換", "Replace")) { TextField(L("空なら削除", "Empty to remove"), text: $model.rule.replacement).disabled(model.rule.find.isEmpty) }
                     }
                 }
-                section("文字の追加") {
-                    row("先頭に") { TextField("なし", text: $model.rule.prefix) }
-                    row("末尾に") { TextField("なし", text: $model.rule.suffix) }
+                section(L("文字の追加", "Add text")) {
+                    row(L("先頭に", "At start")) { TextField(L("なし", "None"), text: $model.rule.prefix) }
+                    row(L("末尾に", "At end")) { TextField(L("なし", "None"), text: $model.rule.suffix) }
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Toggle("連番を付ける", isOn: $model.rule.numbering).font(.headline)
+                    Toggle(L("連番を付ける", "Add numbers"), isOn: $model.rule.numbering).font(.headline)
                     if model.rule.numbering {
-                        row("位置") {
+                        row(L("位置", "Position")) {
                             Picker("", selection: $model.rule.position) {
-                                Text("名前の前").tag(RenameRule.Position.head); Text("名前の後").tag(RenameRule.Position.tail)
+                                Text(L("名前の前", "Before name")).tag(RenameRule.Position.head); Text(L("名前の後", "After name")).tag(RenameRule.Position.tail)
                             }.pickerStyle(.segmented).labelsHidden()
                         }
-                        row("開始番号") { NumberField(value: $model.rule.start, range: 0...99_999_999) }
-                        row("桁数") { NumberField(value: $model.rule.digits, range: 1...8) }
-                        if let d = model.widenedDigits { note("件数に合わせて \(d) 桁にしています") }
-                        row("区切り文字") { TextField("なし", text: $model.rule.separator) }
+                        row(L("開始番号", "Start at")) { NumberField(value: $model.rule.start, range: 0...99_999_999) }
+                        row(L("桁数", "Digits")) { NumberField(value: $model.rule.digits, range: 1...8) }
+                        if let d = model.widenedDigits { note(L("件数に合わせて \(d) 桁にしています", "Widened to \(d) digits for this many items")) }
+                        row(L("区切り文字", "Separator")) { TextField(L("なし", "None"), text: $model.rule.separator) }
                         if model.folderCount > 1 || model.rule.restartPerFolder {
-                            Toggle("フォルダーごとに番号を振り直す", isOn: $model.rule.restartPerFolder)
+                            Toggle(L("フォルダーごとに番号を振り直す", "Restart numbers in each folder"), isOn: $model.rule.restartPerFolder)
                         }
                     }
                 }
                 HStack {
-                    note("拡張子は変わりません")
+                    note(L("拡張子は変わりません", "Extensions are not changed"))
                     Spacer()
-                    Button("設定をリセット") { model.resetRule() }.disabled(model.rule == RenameRule())
+                    Button(L("設定をリセット", "Reset")) { model.resetRule() }.disabled(model.rule == RenameRule())
                 }
             }
             .textFieldStyle(.roundedBorder).padding(16)

@@ -10,7 +10,7 @@ struct PreviewTable: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let t = Table()
         t.owner = context.coordinator
-        for (id, title, w, min) in [("no", "順番", 44, 36), ("old", "現在の名前", 230, 100), ("new", "変更後の名前", 270, 100), ("value", "", 130, 80), ("dir", "場所", 130, 60)] as [(String, String, CGFloat, CGFloat)] {
+        for (id, title, w, min) in [("no", L("順番", "No."), 44, 36), ("old", L("現在の名前", "Current Name"), 230, 100), ("new", L("変更後の名前", "New Name"), 270, 100), ("value", "", 130, 80), ("dir", L("場所", "Location"), 130, 60)] as [(String, String, CGFloat, CGFloat)] {
             let c = NSTableColumn(identifier: .init(id))
             c.title = title; c.width = w; c.minWidth = min
             if id == "no" { c.maxWidth = 50 }
@@ -26,8 +26,8 @@ struct PreviewTable: NSViewRepresentable {
         t.setDraggingSourceOperationMask(.move, forLocal: true)
         t.setDraggingSourceOperationMask([], forLocal: false)
         let m = NSMenu()
-        m.addItem(withTitle: "リストから外す(ファイルは消えません)", action: #selector(Coordinator.removeRows), keyEquivalent: "").target = context.coordinator
-        m.addItem(withTitle: "Finder で表示", action: #selector(Coordinator.reveal), keyEquivalent: "").target = context.coordinator
+        m.addItem(withTitle: L("リストから外す(ファイルは消えません)", "Remove from List (files are not deleted)"), action: #selector(Coordinator.removeRows), keyEquivalent: "").target = context.coordinator
+        m.addItem(withTitle: L("Finder で表示", "Show in Finder"), action: #selector(Coordinator.reveal), keyEquivalent: "").target = context.coordinator
         t.menu = m
         context.coordinator.table = t
         let s = NSScrollView()
@@ -63,10 +63,10 @@ struct PreviewTable: NSViewRepresentable {
             rows = model.rows; key = model.sortKey
             if let c = table.tableColumn(withIdentifier: .init("value")) {
                 switch model.sortKey {
-                case .captured: c.title = "撮影日時"; c.isHidden = false
-                case .modified: c.title = "更新日時"; c.isHidden = false
-                case .created: c.title = "作成日時"; c.isHidden = false
-                case .size: c.title = "サイズ"; c.isHidden = false
+                case .captured: c.title = L("撮影日時", "Date Taken"); c.isHidden = false
+                case .modified: c.title = L("更新日時", "Date Modified"); c.isHidden = false
+                case .created: c.title = L("作成日時", "Date Created"); c.isHidden = false
+                case .size: c.title = L("サイズ", "Size"); c.isHidden = false
                 default: c.isHidden = true
                 }
             }
@@ -90,7 +90,7 @@ struct PreviewTable: NSViewRepresentable {
                 cell.imageView?.image = NSWorkspace.shared.icon(forFile: r.item.url.path)
             case "new":
                 switch r.status {
-                case .unchanged: f.stringValue = "変更なし"; f.textColor = .tertiaryLabelColor
+                case .unchanged: f.stringValue = L("変更なし", "No change"); f.textColor = .tertiaryLabelColor
                 case .ready: f.stringValue = r.newName; f.font = .systemFont(ofSize: 13, weight: .semibold); f.textColor = .controlAccentColor
                 case .problem(let p): f.stringValue = "⚠️ \(p): \(r.newName)"; f.textColor = .systemRed
                 }
@@ -100,8 +100,8 @@ struct PreviewTable: NSViewRepresentable {
                 case .captured:
                     switch r.item.capture {
                     case .date(let d): f.stringValue = Self.captureDate.string(from: d)
-                    case .notDownloaded: f.stringValue = "未ダウンロード"
-                    case .none, .notLoaded: f.stringValue = "なし"
+                    case .notDownloaded: f.stringValue = L("未ダウンロード", "Not downloaded")
+                    case .none, .notLoaded: f.stringValue = L("なし", "None")
                     }
                 case .modified: f.stringValue = Self.date.string(from: r.item.modified)
                 case .created: f.stringValue = Self.date.string(from: r.item.created)

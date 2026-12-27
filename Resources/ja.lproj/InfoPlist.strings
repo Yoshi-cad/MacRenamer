@@ -1,0 +1,7 @@
+"NSDesktopFolderUsageDescription" = "デスクトップのファイルの名前を変更するために使用します。";
+"NSDocumentsFolderUsageDescription" = "書類フォルダーのファイルの名前を変更するために使用します。";
+"NSDownloadsFolderUsageDescription" = "ダウンロードフォルダーのファイルの名前を変更するために使用します。";
+"NSFileProviderDomainUsageDescription" = "OneDrive や Google Drive などのファイルの名前を変更するために使用します。";
+"NSRemovableVolumesUsageDescription" = "外付けドライブのファイルの名前を変更するために使用します。";
+"NSNetworkVolumesUsageDescription" = "ネットワークドライブのファイルの名前を変更するために使用します。";
+"Files and folders" = "ファイルとフォルダー";

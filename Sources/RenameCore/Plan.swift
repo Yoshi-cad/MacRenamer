@@ -35,9 +35,9 @@ public func makePlan(_ items: [FileItem], rule: RenameRule, listing: [String: Se
     for i in rows.indices where rows[i].status == .ready {
         let d = rows[i].item.directory, k = nameKey(rows[i].newName)
         if targets[d]![k]! > 1 {
-            rows[i].status = .problem("変更後の名前が重複しています")
+            rows[i].status = .problem(L("変更後の名前が重複しています", "New name is used more than once"))
         } else if listing[d]?.contains(k) == true, !moving[d]!.contains(k) {
-            rows[i].status = .problem("同じ名前がすでにあります")
+            rows[i].status = .problem(L("同じ名前がすでにあります", "Name already exists"))
         }
     }
     return rows
@@ -45,10 +45,10 @@ public func makePlan(_ items: [FileItem], rule: RenameRule, listing: [String: Se
 
 func nameProblem(_ name: String, original: FileItem) -> String? {
     let stem = name.dropLast(original.ext.count)
-    if stem.trimmingCharacters(in: .whitespaces).isEmpty { return "名前が空になります" }
-    if name.contains("/") || (name.contains(":") && !original.name.contains(":")) { return "「/」と「:」は使えません" }
-    if name.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) && !original.name.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) { return "改行などの制御文字は使えません" }
-    if name.hasPrefix("."), !original.name.hasPrefix(".") { return "先頭が「.」だとファイルが見えなくなります" }
-    if name.utf8.count > 255 { return "名前が長すぎます" }
+    if stem.trimmingCharacters(in: .whitespaces).isEmpty { return L("名前が空になります", "Name would be empty") }
+    if name.contains("/") || (name.contains(":") && !original.name.contains(":")) { return L("「/」と「:」は使えません", "“/” and “:” cannot be used") }
+    if name.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) && !original.name.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) { return L("改行などの制御文字は使えません", "Line breaks and control characters cannot be used") }
+    if name.hasPrefix("."), !original.name.hasPrefix(".") { return L("先頭が「.」だとファイルが見えなくなります", "A leading “.” would hide the file") }
+    if name.utf8.count > 255 { return L("名前が長すぎます", "Name is too long") }
     return nil
 }

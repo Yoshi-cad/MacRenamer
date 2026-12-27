@@ -1,0 +1,7 @@
+"NSDesktopFolderUsageDescription" = "Used to rename files on the desktop.";
+"NSDocumentsFolderUsageDescription" = "Used to rename files in the Documents folder.";
+"NSDownloadsFolderUsageDescription" = "Used to rename files in the Downloads folder.";
+"NSFileProviderDomainUsageDescription" = "Used to rename files in OneDrive, Google Drive and other cloud drives.";
+"NSRemovableVolumesUsageDescription" = "Used to rename files on external drives.";
+"NSNetworkVolumesUsageDescription" = "Used to rename files on network drives.";
+"Files and folders" = "Files and folders";

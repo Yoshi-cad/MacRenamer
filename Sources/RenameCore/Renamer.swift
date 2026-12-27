@@ -16,12 +16,12 @@ public struct RenameError: LocalizedError {
     public var stranded: [Move] = []
     public var errorDescription: String? {
         let name = (path as NSString).lastPathComponent
-        var s = "「\(name)」の名前を変更できませんでした。\n\(reason)\n\n"
+        var s = L("「\(name)」の名前を変更できませんでした。\n\(reason)\n\n", "“\(name)” could not be renamed.\n\(reason)\n\n")
         if stranded.isEmpty {
-            s += "途中まで変更した分はすべて元の名前に戻しました。"
+            s += L("途中まで変更した分はすべて元の名前に戻しました。", "All files renamed before the error have their original names again.")
         } else {
-            s += "次のファイルは元の名前に戻せませんでした。\n" + stranded.prefix(10).map { "\($0.to)\n　(元の名前: \(($0.from as NSString).lastPathComponent))" }.joined(separator: "\n")
-            if stranded.count > 10 { s += "\nほか \(stranded.count - 10) 個" }
+            s += L("次のファイルは元の名前に戻せませんでした。\n", "The original names of these files could not be restored.\n") + stranded.prefix(10).map { L("\($0.to)\n　(元の名前: \(($0.from as NSString).lastPathComponent))", "\($0.to)\n　(original name: \(($0.from as NSString).lastPathComponent))") }.joined(separator: "\n")
+            if stranded.count > 10 { s += L("\nほか \(stranded.count - 10) 個", "\nand \(stranded.count - 10) more") }
         }
         return s
     }
@@ -110,11 +110,11 @@ public enum Renamer {
 
     static func message(_ e: Int32) -> String {
         switch e {
-        case EEXIST: return "同じ名前のファイルがすでにあります。"
-        case ENOENT: return "ファイルが見つかりません。移動または削除された可能性があります。"
-        case EACCES, EPERM: return "変更する権限がないか、ファイルがロックされています。"
-        case EROFS: return "このドライブは読み取り専用です。"
-        case ENAMETOOLONG: return "名前が長すぎます。"
+        case EEXIST: return L("同じ名前のファイルがすでにあります。", "A file with the same name already exists.")
+        case ENOENT: return L("ファイルが見つかりません。移動または削除された可能性があります。", "The file was not found. It may have been moved or deleted.")
+        case EACCES, EPERM: return L("変更する権限がないか、ファイルがロックされています。", "You do not have permission to change it, or the file is locked.")
+        case EROFS: return L("このドライブは読み取り専用です。", "This drive is read-only.")
+        case ENAMETOOLONG: return L("名前が長すぎます。", "The name is too long.")
         default: return String(cString: strerror(e))
         }
     }

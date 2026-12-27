@@ -70,7 +70,7 @@ final class AppModel: ObservableObject {
     func choose() {
         let p = NSOpenPanel()
         p.canChooseFiles = true; p.canChooseDirectories = true; p.allowsMultipleSelection = true
-        p.prompt = "追加"; p.message = "名前を変更するファイルまたはフォルダーを選んでください"
+        p.prompt = L("追加", "Add"); p.message = L("名前を変更するファイルまたはフォルダーを選んでください", "Choose the files or folders to rename")
         if p.runModal() == .OK { add(p.urls) }
     }
 
@@ -106,7 +106,7 @@ final class AppModel: ObservableObject {
         let gen = generation, src = sources, mode = folderMode, ex = excluded
         let order = rows.map(\.id)
         let cache: [String: FileItem]? = sortKey == .captured ? Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }) : nil
-        if showBusy { busy = "読み込んでいます…" }
+        if showBusy { busy = L("読み込んでいます…", "Loading…") }
         Task {
             let (found, list) = await Task.detached(priority: .userInitiated) { () -> ([FileItem], [String: Set<String>]) in
                 var f = Scanner.expand(src, mode: mode).filter { !ex.contains($0.id) }
@@ -136,7 +136,7 @@ final class AppModel: ObservableObject {
         generation += 1
         let plan = rows
         let before = (sources, excluded, rows.map(\.id), rule, folderMode)
-        busy = "名前を変更しています…"
+        busy = L("名前を変更しています…", "Renaming…")
         Task {
             let r = await Task.detached(priority: .userInitiated) { Result { try Renamer.execute(plan) } }.value
             busy = nil
@@ -155,7 +155,7 @@ final class AppModel: ObservableObject {
     func undo() {
         guard busy == nil, let rec = history.last else { return }
         generation += 1
-        busy = "元に戻しています…"
+        busy = L("元に戻しています…", "Undoing…")
         Task {
             let r = await Task.detached(priority: .userInitiated) { Result { try Renamer.undo(rec.batch) } }.value
             busy = nil
@@ -169,7 +169,7 @@ final class AppModel: ObservableObject {
                 }
                 reload(showBusy: true)
             case .failure(let e):
-                alert = "元に戻せませんでした。\n" + e.localizedDescription
+                alert = L("元に戻せませんでした。\n", "The rename could not be undone.\n") + e.localizedDescription
                 reload()
             }
         }

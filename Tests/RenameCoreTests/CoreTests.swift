@@ -87,12 +87,12 @@ final class CoreTests: XCTestCase {
     func testProblems() throws {
         try make("a.txt", "b.txt")
         func first(_ f: (inout RenameRule) -> Void) -> PlanRow.Status { var r = RenameRule(); f(&r); return plan(r)[0].status }
-        XCTAssertEqual(first { $0.base = .replace; $0.newBase = "x" }, .problem("変更後の名前が重複しています"))
-        XCTAssertEqual(first { $0.base = .replace }, .problem("名前が空になります"))
-        XCTAssertEqual(first { $0.prefix = "1/2" }, .problem("「/」と「:」は使えません"))
-        XCTAssertEqual(first { $0.prefix = "." }, .problem("先頭が「.」だとファイルが見えなくなります"))
-        XCTAssertEqual(first { $0.prefix = String(repeating: "あ", count: 90) }, .problem("名前が長すぎます"))
-        XCTAssertEqual(first { $0.find = "a"; $0.replacement = "B" }, .problem("同じ名前がすでにあります"))
+        XCTAssertEqual(first { $0.base = .replace; $0.newBase = "x" }, .problem(L("変更後の名前が重複しています", "New name is used more than once")))
+        XCTAssertEqual(first { $0.base = .replace }, .problem(L("名前が空になります", "Name would be empty")))
+        XCTAssertEqual(first { $0.prefix = "1/2" }, .problem(L("「/」と「:」は使えません", "“/” and “:” cannot be used")))
+        XCTAssertEqual(first { $0.prefix = "." }, .problem(L("先頭が「.」だとファイルが見えなくなります", "A leading “.” would hide the file")))
+        XCTAssertEqual(first { $0.prefix = String(repeating: "あ", count: 90) }, .problem(L("名前が長すぎます", "Name is too long")))
+        XCTAssertEqual(first { $0.find = "a"; $0.replacement = "B" }, .problem(L("同じ名前がすでにあります", "Name already exists")))
     }
 
     func testNeverOverwritesAndRollsBack() throws {

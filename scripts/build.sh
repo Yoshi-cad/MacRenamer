@@ -10,6 +10,7 @@ rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/"
 strip -S -x "$APP/Contents/MacOS/MacRenamer"   # ビルドした Mac のパスを含むデバッグ情報を除く
 cp Resources/Info.plist "$APP/Contents/"
+cp -R Resources/ja.lproj Resources/en.lproj "$APP/Contents/Resources/"   # 許可を求める画面の文言
 if [ ! -f Resources/AppIcon.icns ] || [ scripts/icon.swift -nt Resources/AppIcon.icns ]; then
   swift scripts/icon.swift .build/AppIcon.iconset
   iconutil -c icns .build/AppIcon.iconset -o Resources/AppIcon.icns
